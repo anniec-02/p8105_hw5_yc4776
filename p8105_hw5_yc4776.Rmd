@@ -9,12 +9,11 @@ output: github_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-```{r problem1, message = FALSE}
+```{r problem1_function, message = FALSE}
 
 library(tidyverse)
 library(rvest)
 
-set.seed(1)
 
 bday_check = function(group_size) {
   bday = sample(1:365, size = group_size, replace = TRUE)
@@ -26,4 +25,22 @@ bday_check = function(group_size) {
 }
 
 bday_check(50)
+```
+
+```{r problem1_loop, message = FALSE}
+input = 2:50
+n = 10000
+prob = list()
+
+set.seed(2000)
+
+for (i in 2:50) {
+  output = logical(n)
+  for (k in 1:n) {
+    output[k] = bday_check(i)
+  }
+  prob[i] = sum(unlist(output))/n
+}
+
+prob
 ```
