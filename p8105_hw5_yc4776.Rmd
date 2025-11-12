@@ -1,0 +1,29 @@
+---
+title: "p8105_hw5_yc4776"
+author: "Yiying Chen yc4776"
+date: "2025-11-12"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r problem1, message = FALSE}
+
+library(tidyverse)
+library(rvest)
+
+set.seed(1)
+
+bday_check = function(group_size) {
+  bday = sample(1:365, size = group_size, replace = TRUE)
+  if (length(unique(bday)) < group_size) {
+    return(TRUE)   
+  } else {
+    return(FALSE)  
+  }
+}
+
+bday_check(50)
+```
