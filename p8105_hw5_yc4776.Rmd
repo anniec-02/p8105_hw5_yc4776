@@ -69,3 +69,18 @@ ggplot(bday_df, aes(group_size_n, prob_df)) +
     x = "Group size", y = "Probability")
 
 ```
+
+```{r problem2 function}
+n_2 = 30
+sigma = 5
+
+
+p2_sim = function(mu) {
+  x = rnorm(n_2, mean = mu, sd = sigma)
+  broom::tidy(t.test(x, mu = 0)) |>
+    select(estimate, p.value) 
+}
+
+p2_sim(0)
+
+```
