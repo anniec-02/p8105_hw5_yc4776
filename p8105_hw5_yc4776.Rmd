@@ -42,5 +42,30 @@ for (i in 2:50) {
   prob[i] = sum(unlist(output))/n
 }
 
-prob
+```
+
+```{r problem1_plot}
+library(ggplot2)
+library(scales)   # for percentage y-axis
+library(knitr)
+
+
+bday_df <- tibble(
+  group_size_n = c(2:50),
+  prob_df = unlist(prob[2:50])
+  
+)
+
+bday_df |>
+  knitr::kable(
+    digits = 4
+  )
+
+ggplot(bday_df, aes(group_size_n, prob_df)) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    title = "Probability of Shared Birthdays v.s. Group Size",
+    x = "Group size", y = "Probability")
+
 ```
