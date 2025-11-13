@@ -46,7 +46,6 @@ for (i in 2:50) {
 
 ```{r problem1_plot}
 library(ggplot2)
-library(scales)   # for percentage y-axis
 library(knitr)
 
 
@@ -74,13 +73,43 @@ ggplot(bday_df, aes(group_size_n, prob_df)) +
 n_2 = 30
 sigma = 5
 
-
+set.seed(2000)
 p2_sim = function(mu) {
   x = rnorm(n_2, mean = mu, sd = sigma)
   broom::tidy(t.test(x, mu = 0)) |>
     select(estimate, p.value) 
 }
 
-p2_sim(0)
+sim_results_df = 
+  expand_grid(
+    true_mean = 0:6,
+    iter = 1:5000
+  ) |> 
+  mutate(
+    estimate_df = map(true_mean, p2_sim)
+  ) |> 
+  unnest(estimate_df) |>
+  mutate(
+    reject = p.value < 0.05
+  )
+
+sim_results_df
 
 ```
+
+```{r problem2_graph}
+proportion_reject = 
+  sim_results_df |>
+  group_by(true_mean) |>
+  summarise(proportion = mean(reject)) 
+
+proportion_reject
+
+ggplot(proportion_reject, aes(true_mean, proportion)) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    title = "Proportion of reject v.s. true mean",
+    x = "True Mean", y = "Proportion")
+```
+#The graph shows that when the true mean gets larger, the proportion of reject the null true mean gets larger. It concludes a positive proportional relationship between effect size and power.
