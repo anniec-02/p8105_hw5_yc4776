@@ -167,3 +167,31 @@ city_homicide =
 city_homicide |>
   knitr::kable()
 ```
+
+```{r problem3_baltimore}
+baltimore = 
+  city_homicide |>
+  filter(city == "Baltimore") 
+
+baltimore_test = prop.test(x = baltimore$unsolved_homicide,n = baltimore$total_homicide)
+
+baltimore_test_tidy = 
+  broom::tidy(baltimore_test) |>
+  select(estimate, conf.low, conf.high) 
+
+baltimore_test_tidy
+```
+
+```{r problem_city}
+city_homicide_prop =
+  city_homicide |>
+  mutate(
+    city_test = purrr::map2(unsolved_homicide,total_homicide,
+      ~ prop.test(x = .x, n = .y)),
+    city_test = purrr::map(city_test, broom::tidy)) |>
+  unnest(city_test) |>
+  select(city, estimate, conf.low, conf.high)
+
+city_homicide_prop |>
+  knitr::kable()
+```
