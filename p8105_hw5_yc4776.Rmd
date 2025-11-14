@@ -97,7 +97,7 @@ sim_results_df
 
 ```
 
-```{r problem2_graph}
+```{r problem2_graph_1}
 proportion_reject = 
   sim_results_df |>
   group_by(true_mean) |>
@@ -113,3 +113,57 @@ ggplot(proportion_reject, aes(true_mean, proportion)) +
     x = "True Mean", y = "Proportion")
 ```
 #The graph shows that when the true mean gets larger, the proportion of reject the null true mean gets larger. It concludes a positive proportional relationship between effect size and power.
+
+```{r problem2_graph_2}
+avg_estimate = 
+  sim_results_df |>
+  group_by(true_mean) |>
+  summarise(avg = mean(estimate)) 
+
+avg_estimate
+
+ggplot(avg_estimate, aes(true_mean, avg)) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    title = "Average estimated mean v.s. true mean",
+    x = "True Mean", y = "average estimated mean")
+
+avg_estimate_reject = 
+  sim_results_df |>
+  filter(reject == TRUE) |>
+  group_by(true_mean) |>
+  summarise(avg_reject = mean(estimate)) 
+
+avg_estimate_reject
+
+ggplot(avg_estimate_reject, aes(true_mean, avg_reject)) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    title = "Average estimated mean which the null was rejected v.s. true mean",
+    x = "True Mean", y = "average estimated mean (rejected)")
+```
+#The sample average of estimated average of mean for which the null is rejected is not approximately equal to the true value of mean, especially when the true mean is small. This is because for the rejected ones, they got rejected because they have a significant gap with the null true mean. 
+
+```{r problem3_data}
+homicide = read.csv("/Users/yiyingchen/p8105_hw5_yc4776/data/homicide-data.csv")
+summary(homicide)
+```
+#The raw data shows cases of homicide happened in different places in the United States. Each row is a unique case and it records the date, name, age, race, sex, city, state, location coordinates and disposition for each case.
+
+```{r problem3_city_state}
+homicide = homicide |>
+  mutate(city_state = paste(city, state, sep = ", "))
+
+city_homicide = 
+  homicide |>
+  group_by(city) |>
+  summarize(
+    total_homicide = n(),
+    unsolved_homicide = sum(disposition %in% c("Closed without arrest", "Open/No arrest"))
+  )
+
+city_homicide |>
+  knitr::kable()
+```
