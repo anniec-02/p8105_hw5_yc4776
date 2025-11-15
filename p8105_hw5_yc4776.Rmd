@@ -158,11 +158,12 @@ homicide = homicide |>
 
 city_homicide = 
   homicide |>
-  group_by(city) |>
+  group_by(city_state) |>
   summarize(
     total_homicide = n(),
     unsolved_homicide = sum(disposition %in% c("Closed without arrest", "Open/No arrest"))
-  )
+  ) |>
+  filter(city_state != "Tulsa, AL") #There is no Tulsa city in AL, maybe a wrong record
 
 city_homicide |>
   knitr::kable()
@@ -171,7 +172,7 @@ city_homicide |>
 ```{r problem3_baltimore}
 baltimore = 
   city_homicide |>
-  filter(city == "Baltimore") 
+  filter(city_state == "Baltimore, MD") 
 
 baltimore_test = prop.test(x = baltimore$unsolved_homicide,n = baltimore$total_homicide)
 
@@ -182,7 +183,7 @@ baltimore_test_tidy =
 baltimore_test_tidy
 ```
 
-```{r problem_city}
+```{r problem3_city}
 city_homicide_prop =
   city_homicide |>
   mutate(
@@ -190,8 +191,29 @@ city_homicide_prop =
       ~ prop.test(x = .x, n = .y)),
     city_test = purrr::map(city_test, broom::tidy)) |>
   unnest(city_test) |>
-  select(city, estimate, conf.low, conf.high)
+  select(city_state, estimate, conf.low, conf.high)
 
 city_homicide_prop |>
   knitr::kable()
+```
+
+```{r problem3_city_plot}
+city_homicide_prop_arrange =
+  city_homicide_prop |>
+  arrange(estimate) 
+
+ggplot(city_homicide_prop_arrange, 
+       aes(x = reorder(city_state, estimate), y = estimate)) +
+  geom_point(color = "blue") +
+  geom_errorbar(
+    aes(ymin = conf.low, ymax = conf.high),
+    width = 0.2
+  ) +
+  coord_flip() +
+  labs(
+    x = "city_state",
+    y = "Estimated proportion of unsolved homicides",
+    title = "Estimated proportion and CLs of unsolved homicides of each city"
+  ) +
+  theme_minimal(base_size = 8)
 ```
